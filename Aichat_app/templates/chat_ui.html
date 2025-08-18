@@ -6,7 +6,6 @@
   <title>AskME - AI Chat</title>
 
   <style>
-    /* ---------- Base & layout ---------- */
     :root{
       --bg: #f7f8fa;
       --card: #ffffff;
@@ -47,7 +46,6 @@
       flex-direction:column;
     }
 
-    /* ---------- Header ---------- */
     .card-header {
       display:flex;
       align-items:center;
@@ -82,7 +80,6 @@
       border-radius:8px;
     }
 
-    /* ---------- Chat body ---------- */
     .chat-body {
       display:flex;
       flex-direction:column;
@@ -97,7 +94,6 @@
         transparent;
     }
 
-    /* Message row wrapper */
     .msg-row {
       display:flex;
       gap:12px;
@@ -111,7 +107,6 @@
       justify-content:flex-start;
     }
 
-    /* Avatars */
     .avatar {
       width:36px;
       height:36px;
@@ -127,7 +122,6 @@
     .avatar.bot { background:#111827; }
     .avatar.user { background:var(--accent); }
 
-    /* Message bubble */
     .message {
       max-width:76%;
       padding:12px 14px;
@@ -160,7 +154,6 @@
       color:var(--muted);
     }
 
-    /* system / error messages */
     .system {
       display:block;
       margin:6px auto;
@@ -180,7 +173,6 @@
       font-size:0.95rem;
     }
 
-    /* ---------- Footer / input ---------- */
     .card-footer {
       display:flex;
       gap:12px;
@@ -235,12 +227,10 @@
       margin-left:6px;
     }
 
-    /* scrollbar styling (light) */
     .chat-body::-webkit-scrollbar { width:10px; }
     .chat-body::-webkit-scrollbar-track { background:transparent; }
     .chat-body::-webkit-scrollbar-thumb { background:rgba(15,23,42,0.06); border-radius:10px; }
 
-    /* typing indicator */
     .typing {
       display:inline-flex;
       gap:4px;
@@ -255,7 +245,6 @@
     .dot:nth-child(3) { animation-delay:.30s; }
     @keyframes blink { 0% { opacity:.2 } 50% { opacity:1 } 100% { opacity:.2 } }
 
-    /* Responsive */
     @media (max-width:640px){
       .card{ border-radius:12px; }
       .message{ max-width:86%; padding:10px; }
@@ -279,7 +268,6 @@
         </div>
       </div>
 
-      <!-- Chat messages area -->
       <div class="chat-body" id="chat-body" aria-live="polite">
         {% if error %}
           <div class="system" role="alert">{{ error }}</div>
@@ -308,7 +296,6 @@
         {% endif %}
       </div>
 
-      <!-- Footer / form -->
       <form method="POST" class="card-footer" id="chat-form" onsubmit="onSubmitForm(event)">
         {% csrf_token %}
         <div class="input-wrap" role="search" aria-label="Type your question">
@@ -326,7 +313,6 @@
     </div>
   </div>
 
-  <!-- Small inline JS for UX: auto-scroll, focus, disable button on submit (simple, works with full-page POST) -->
   <script>
     (function(){
       const body = document.getElementById('chat-body');
@@ -334,7 +320,6 @@
       const form = document.getElementById('chat-form');
       const sendBtn = document.getElementById('send-btn');
 
-      // Scroll to bottom on load
       function scrollBottom(){
         if(!body) return;
         body.scrollTop = body.scrollHeight;
@@ -344,7 +329,6 @@
         if(input) input.focus();
       });
 
-      // Submit handler: disable button to prevent double submits and show minimal feedback
       window.onSubmitForm = function(e){
         // called from onsubmit in form tag
         if(!input || !input.value.trim()) {
@@ -358,7 +342,6 @@
         return true;
       };
 
-      // Pressing Escape clears input
       window.addEventListener('keydown', (ev) => {
         if(ev.key === 'Escape' && document.activeElement === input){
           input.value = '';
@@ -367,7 +350,6 @@
     })();
   </script>
 
-  <!-- Accessible style helper (screen-reader only) -->
   <style>
     .sr-only {
       position: absolute;

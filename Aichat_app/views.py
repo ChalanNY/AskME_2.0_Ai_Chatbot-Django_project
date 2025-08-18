@@ -14,7 +14,6 @@ import bleach
 
 from .models import ChatSession, ChatMessage
 
-
 load_dotenv()
 
 API_KEY = os.getenv("GEMINI_API_KEY")
@@ -43,12 +42,6 @@ logger = logging.getLogger(__name__)
 
 
 def get_or_create_chat_session(request):
-    """
-    1) Check if browser session already has 'chat_session_id'.
-    2) If yes, try to load ChatSession from DB.
-    3) If missing or not present, create a new ChatSession row and store id in request.session.
-    This follows our previous plan to keep session meta in one model and messages in another.
-    """
     session_key = request.session.get("chat_session_id")
     if session_key:
         session = ChatSession.objects.filter(session_id=session_key).first()
@@ -61,19 +54,8 @@ def get_or_create_chat_session(request):
     return session
 
 
-
 @require_http_methods(["GET", "POST"])
 def askme_chat(request):
-    """
-    Workflow (matches our discussion):
-    - Ensure a ChatSession exists for this browser.
-    - On POST:
-        * Save user prompt as ChatMessage(role='user')
-        * Collect recent history (last N messages) and format it for Gemini
-        * Call Gemini to generate assistant reply
-        * Save assistant reply as ChatMessage(role='assistant')
-    - Finally: fetch whole session message history and pass to template as a dictionary/list
-    """
     session = get_or_create_chat_session(request)
 
     if model is None:
@@ -130,22 +112,13 @@ def askme_chat(request):
     return render(request, "chat_ui.html", context)
 
 def _prepare_messages_for_render(messages_qs):
-    """
-    Convert ChatMessage queryset into a list of dicts:
-        [{'role': 'user', 'content': 'plain text'}, {'role': 'assistant', 'content': '<safe html>'}, ...]
-    Notes:
-    - Assistant messages are converted from markdown -> HTML then sanitized with bleach.
-    - User messages are kept as plain text (template will autoescape them).
-    This implements our rule: "backend generates only the new response; template renders the full history".
-    """
     rendered = []
     for m in messages_qs:
         if m.role == "assistant":
-            # Convert markdown -> HTML (AI often returns markdown)
+
             try:
                 html = markdown.markdown(m.content or "")
             except Exception:
-                # fallback: treat as plain text if markdown conversion fails
                 html = "<p>" + (m.content or "") + "</p>"
 
             safe_html = bleach.clean(html, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS)
