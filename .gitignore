@@ -65,3 +65,17 @@ Pipfile.lock
 
 # Optional: if you're using Jupyter notebooks
 .ipynb_checkpoints/
+
+# SSH/private keys or certs
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Database exports (SQL dumps)
+*.sql
+
+# Misc config or backup files
+*.bak
+*.zip
+*.tar.gz
