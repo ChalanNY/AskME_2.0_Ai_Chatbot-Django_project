@@ -18,6 +18,7 @@
       --max-width: 900px;
     }
 
+
     html,body{
       height:100%;
       margin:0;
@@ -73,7 +74,8 @@
 
     .session-badge {
       font-size:0.8rem;
-      color:var(--muted);
+      font-family: 'Poppins', sans-serif;
+      color: #0f1724;
       background:#f1f5f9;
       border:1px solid var(--border);
       padding:8px 10px;
@@ -252,19 +254,43 @@
       .title h1{ font-size:1.05rem; }
       .session-badge{ display:none; }
     }
+    .clear-btn {
+      background:#ef4444;
+      color:#fff;
+      border:0;
+      padding:8px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:0.9rem;
+      transition:background .15s ease;
+    }
+    .clear-btn:hover {
+      background:#dc2626;
+    }
+
+    .bottom-actions {
+      display:flex;
+      justify-content:flex-start;
+      padding:10px 14px;
+      border-top:1px solid var(--border);
+      background:#fafafa;
+    }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
 </head>
 
 <body>
-  <div class="page">
+<div class="page">
     <div class="card" role="main" aria-label="AskME chat card">
       <div class="card-header">
         <div class="title">
           <h1>AskME 2.0</h1>
           <p>AI Chat</p>
         </div>
-        <div class="session-badge" title="Session identifier (debug)">
-          {% if session_id %}Session: {{ session_id|slice:":8" }}{% else %}No session yet{% endif %}
+        <div class="session-badge">
+          By Chalan NY
         </div>
       </div>
 
@@ -310,6 +336,10 @@
         </div>
       </form>
 
+
+      <div class="bottom-actions">
+        <button type="button" class="clear-btn" onclick="clearChat()">Clear Chat</button>
+      </div>
     </div>
   </div>
 
@@ -330,7 +360,6 @@
       });
 
       window.onSubmitForm = function(e){
-        // called from onsubmit in form tag
         if(!input || !input.value.trim()) {
           e.preventDefault();
           input.focus();
@@ -338,7 +367,6 @@
         }
         sendBtn.disabled = true;
         sendBtn.textContent = 'Sending...';
-        // let browser submit the form (full page POST). If you later move to AJAX, update here.
         return true;
       };
 
@@ -348,6 +376,28 @@
         }
       });
     })();
+
+
+    function clearChat() {
+      fetch("{% url 'clear_chat' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": "{{ csrf_token }}",
+          "Content-Type": "application/json"
+        },
+      }).then(res => res.json())
+        .then(data => {
+          if (data.status === "success") {
+            window.location.reload(); // auto-refresh page to show empty chat
+          } else {
+            alert("Failed to clear chat: " + data.message);
+          }
+        })
+        .catch(err => {
+          console.error("Error clearing chat:", err);
+          alert("Something went wrong clearing chat.");
+        });
+    }
   </script>
 
   <style>

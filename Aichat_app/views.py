@@ -4,6 +4,8 @@ import logging
 
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
+from django.shortcuts import redirect
+from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.conf import settings
 
@@ -42,7 +44,11 @@ logger = logging.getLogger(__name__)
 
 
 def get_or_create_chat_session(request):
+    if not request.session.session_key:
+        request.session.create()
+
     session_key = request.session.get("chat_session_id")
+
     if session_key:
         session = ChatSession.objects.filter(session_id=session_key).first()
         if session:
@@ -50,6 +56,7 @@ def get_or_create_chat_session(request):
 
     new_session_id = uuid.uuid4().hex
     session = ChatSession.objects.create(session_id=new_session_id)
+
     request.session["chat_session_id"] = new_session_id
     return session
 
@@ -126,3 +133,11 @@ def _prepare_messages_for_render(messages_qs):
         else:
             rendered.append({"role": "user", "content": m.content or ""})
     return rendered
+
+
+@require_POST
+def clear_chat(request):
+    session = get_or_create_chat_session(request)
+    ChatMessage.objects.filter(session=session).delete()
+    return redirect("askme_chat")
+

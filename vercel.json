@@ -1,0 +1,14 @@
+{
+    "builds": [
+        {
+            "src": "Aichat_project/wsgi.py",
+            "use": "@vercel/python"
+        }
+    ],
+    "routes": [
+        {
+            "src": "/(.*)",
+            "dest": "Aichat_project/wsgi.py"
+        }
+    ]
+}
